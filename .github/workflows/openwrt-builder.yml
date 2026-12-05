@@ -26,6 +26,8 @@ env:
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: true
+  DTS_file: qcom-ipq4019-cm520-79f.dts
+  DTS_file_openwrt: target/linux/ipq40xx/files/arch/arm/boot/dts/qcom-ipq4019-cm520-79f.dts
   TZ: Asia/Shanghai
 
 jobs:
@@ -87,6 +89,9 @@ jobs:
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
 
+    - name: replace dts
+      run: cp -y $DTS_file $DTS_file_openwrt
+        
     - name: Compile the firmware
       id: compile
       run: |
