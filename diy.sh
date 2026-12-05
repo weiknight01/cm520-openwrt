@@ -7,3 +7,4 @@ sed -i 's/192.168.1.1/192.168.10.1/g' package/base-files/files/bin/config_genera
 # echo "src-git kenzo https://github.com" >> feeds.conf.default
 # echo "src-git small https://github.com" >> feeds.conf.default
 
+grep -A 20 "define Device/mobipromo_cm520-79f" target/linux/ipq40xx/image/generic.mk
