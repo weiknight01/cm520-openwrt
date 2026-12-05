@@ -7,8 +7,16 @@ on:
 
 env:
   # 【源码选择】默认使用 OpenWrt 官方 24.10 稳定版；如需 Lean 源码，请替换为 https://github.com 和 master
-  REPO_URL: https://github.com
-  REPO_BRANCH: openwrt-24.10
+  REPO_URL: https://github.com/openwrt/openwrt
+  REPO_BRANCH: master
+  FEEDS_CONF: feeds.conf.default
+  CONFIG_FILE: cm520.config
+  DIY_P1_SH: diy-part1.sh
+  DIY_P2_SH: diy-part2.sh
+  UPLOAD_BIN_DIR: false
+  UPLOAD_FIRMWARE: true
+  UPLOAD_RELEASE: true
+  TZ: Asia/Shanghai
 
 jobs:
   build:
@@ -37,9 +45,9 @@ jobs:
 
       - name: Run DIY script before feeds
         run: |
-          cp diy.sh openwrt/diy.sh
-          chmod +x openwrt/diy.sh
-          cd openwrt && ./diy.sh
+          cp diy.sh openwrt/diy-part1.sh
+          chmod +x openwrt/diy-part1.sh
+          cd openwrt && ./diy-part1.sh
 
       - name: Update and install feeds
         run: |
@@ -49,7 +57,7 @@ jobs:
 
       - name: Load configuration
         run: |
-          cp cm520.config openwrt/.config
+          cp cm520.config openwrt/cm520.config
           cd openwrt
           make defconfig
 
