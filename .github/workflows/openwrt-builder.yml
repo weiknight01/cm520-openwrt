@@ -90,7 +90,7 @@ jobs:
         find dl -size -1024c -exec rm -f {} \;
 
     - name: replace dts
-      run: cp -y $DTS_file $DTS_file_openwrt
+      run: cp -rf $DTS_file $DTS_file_openwrt
         
     - name: Compile the firmware
       id: compile
