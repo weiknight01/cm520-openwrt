@@ -11,7 +11,7 @@ on:
 
 env:
   REPO_URL: https://github.com/openwrt/openwrt
-  REPO_BRANCH: master
+  REPO_BRANCH: 25.12.6
 
 jobs:
   build:
