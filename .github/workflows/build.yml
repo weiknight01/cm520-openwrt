@@ -1,22 +1,17 @@
 name: Build OpenWrt for CM520
 
 on:
-  workflow_dispatch: # 支持手动点击运行
-  push:
-    branches: [ main ] # 推送代码到 main 分支时自动触发（如不需要可删掉这两行）
+  workflow_dispatch:
+    inputs:
+      ssh:
+        description: '是否开启 SSH 连接进行 menuconfig 配置'
+        required: false
+        default: false
+        type: boolean
 
 env:
-  # 【源码选择】默认使用 OpenWrt 官方 24.10 稳定版；如需 Lean 源码，请替换为 https://github.com 和 master
-  REPO_URL: https://github.com/openwrt/openwrt
-  REPO_BRANCH: master
-  FEEDS_CONF: feeds.conf.default
-  CONFIG_FILE: cm520.config
-  DIY_P1_SH: diy-part1.sh
-  DIY_P2_SH: diy-part2.sh
-  UPLOAD_BIN_DIR: false
-  UPLOAD_FIRMWARE: true
-  UPLOAD_RELEASE: true
-  TZ: Asia/Shanghai
+  REPO_URL: https://github.com
+  REPO_BRANCH: openwrt-24.10
 
 jobs:
   build:
@@ -30,7 +25,6 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           sudo apt-get clean
-          df -h
 
       - name: Install build dependencies
         run: |
@@ -43,11 +37,30 @@ jobs:
         run: |
           git clone --depth 1 -b $REPO_BRANCH $REPO_URL openwrt
 
+      - name: Replace CM520 DTS file
+        run: |
+          if [ -f "qcom-ipq4019-cm520-79f.dts" ]; then
+            TARGET_DTS=$(find openwrt/target/linux/ipq40xx -name "qcom-ipq4019-cm520-79f.dts")
+            if [ -n "$TARGET_DTS" ]; then
+              for file in $TARGET_DTS; do
+                echo "正在替换设备树文件: $file"
+                cp -f qcom-ipq4019-cm520-79f.dts "$file"
+              done
+            else
+              echo "错误：未在源码中找到 qcom-ipq4019-cm520-79f.dts！"
+              exit 1
+            fi
+          else
+            echo "警告：仓库根目录未找到自定义 qcom-ipq4019-cm520-79f.dts，跳过替换。"
+          fi
+
       - name: Run DIY script before feeds
         run: |
-          cp diy.sh openwrt/diy-part1.sh
-          chmod +x openwrt/diy-part1.sh
-          cd openwrt && ./diy-part1.sh
+          if [ -f "diy.sh" ]; then
+            cp diy.sh openwrt/diy.sh
+            chmod +x openwrt/diy.sh
+            cd openwrt && ./diy.sh
+          fi
 
       - name: Update and install feeds
         run: |
@@ -57,9 +70,15 @@ jobs:
 
       - name: Load configuration
         run: |
-          cp cm520.config openwrt/cm520.config
+          cp cm520.config openwrt/.config
           cd openwrt
           make defconfig
+
+      - name: Setup tmate session
+        if: ${{ github.event.inputs.ssh == 'true' }}
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: true
 
       - name: Download packages
         run: |
@@ -71,7 +90,6 @@ jobs:
       - name: Compile firmware
         run: |
           cd openwrt
-          echo "开始编译 ($(nproc) 线程)..."
           make -j$(nproc) || make -j1 V=s
 
       - name: Organize firmware files
@@ -85,4 +103,3 @@ jobs:
         with:
           name: CM520-79F-OpenWrt-Firmware
           path: firmware_output/
-
