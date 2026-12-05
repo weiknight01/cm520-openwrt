@@ -13,8 +13,14 @@
 name: OpenWrt Builder CM520
 
 on:
-  repository_dispatch:
   workflow_dispatch:
+    inputs:
+      ssh:
+        description: '是否开启 SSH 连接进行 menuconfig 配置'
+        required: false
+        default: false
+        type: boolean
+  repository_dispatch:
 
 env:
   REPO_URL: https://github.com/openwrt/openwrt
