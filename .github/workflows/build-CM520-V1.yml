@@ -73,6 +73,7 @@ jobs:
           cp cm520.config openwrt/.config
           cd openwrt
           make defconfig
+          grep -q "CONFIG_TARGET_ipq40xx_generic_DEVICE_mobipromo_cm520-79f=y" .config || (echo "错误：机型配置未生效！" && exit 1)
 
       - name: Setup tmate session
         if: ${{ github.event.inputs.ssh == 'true' }}
